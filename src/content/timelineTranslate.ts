@@ -201,14 +201,16 @@ export function translateTimelineText(text: string): string {
     const titles = text.split('so far: ')[1]?.split('. Mafe started')[0] ?? ''
     return `Esta lectura repasa el curso hasta ahora: ${titles}.\n\nMafe empezó con presentaciones y la estructura de la oración. Luego añadió presente, pasado y present perfect, planes futuros, comparación, modales, condicionales, la pasiva, oraciones de relativo y estilo indirecto.\n\nPractica reading, writing, listening y speaking cada semana. El examen de junio mezclará todas estas habilidades, así que esta noche lee despacio, nota la gramática vieja y responde con oraciones completas.`
   }
-  if (text.includes('. Today’s focus is ')) {
-    const [title, rest] = text.split('. Today’s focus is ')
+  if (text.startsWith('Today’s focus is ') || text.includes('. Today’s focus is ')) {
+    const rest = text.startsWith('Today’s focus is ') ? text.slice('Today’s focus is '.length) : text.split('. Today’s focus is ')[1]
+    const title = text.startsWith('Today’s focus is ') ? '' : text.split('. Today’s focus is ')[0]
     const topic = rest.split('. ')[0]
     const rule = TOPIC_ES[topic] ?? `Estudia ${topic} con ejemplos claros y úsalo en speaking y writing.`
     const extra = text.includes('Work slowly')
       ? 'Trabaja despacio y di cada ejemplo en voz alta. Luego tapa la explicación y reconstruye la regla de memoria.'
       : 'Mantén la regla corta y úsala en una oración hablada y una escrita.'
-    return `${title}. Hoy el foco es ${topic}.\n\n${rule}\n\n${extra}`
+    const lead = title ? `${title}. Hoy el foco es ${topic}.` : `Hoy el foco es ${topic}.`
+    return `${lead}\n\n${rule}\n\n${extra}`
   }
   if (text.startsWith('Hello. This is your listening practice')) {
     return 'Escucha el diálogo. Primero la idea general, luego los detalles.'

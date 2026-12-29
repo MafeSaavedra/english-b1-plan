@@ -287,7 +287,7 @@ function seedFor(topic: string, week: number, classIndex: number, rich: boolean)
   const extra = rich
     ? ' Work slowly and say every example aloud. Then cover the explanation and rebuild the rule from memory.'
     : ' Keep the rule short, then use it in one spoken sentence and one written sentence.'
-  const explanation = `${plan.titleEs}. Today’s focus is ${title}. ${topicExplanation(topic)}${extra}`
+  const explanation = `Today’s focus is ${title}. ${topicExplanation(topic)}${extra}`
   const explanationEs = `${plan.titleEs}. Hoy el foco es ${title}. ${topicExplanationEs(topic)}`
   const n = `${week}-${classIndex}`
   return {
