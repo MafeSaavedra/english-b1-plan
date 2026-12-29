@@ -92,6 +92,16 @@ export interface TimelineBlock {
   listening?: ListeningTask
   speaking?: SpeakingTask
   writing?: WritingTask
+  chunks?: Array<{
+    id: string
+    chunk: string
+    meaningEs: string
+    example: string
+    exampleEs: string
+    functionEs: string
+    examPart: string
+  }>
+  suggestedChunks?: string[]
   vocabTask?: VocabTask
   mock?: MockPaper
   links?: ExternalLink[]
@@ -121,6 +131,15 @@ export interface VocabWord {
 export interface PersonalWord {
   id: string
   word: string
+  meaning: string
+  example: string
+  source: string
+  createdAt: string
+}
+
+export interface PersonalChunk {
+  id: string
+  chunk: string
   meaning: string
   example: string
   source: string
@@ -166,6 +185,9 @@ export interface ProgressState {
   knownWordIds: string[]
   learnedWordIds: string[]
   personalWords: PersonalWord[]
+  knownChunkIds: string[]
+  learnedChunkIds: string[]
+  personalChunks: PersonalChunk[]
   quizResults: QuizResult[]
   mockScores: MockScore[]
   writingDrafts: Record<string, WritingDraft>

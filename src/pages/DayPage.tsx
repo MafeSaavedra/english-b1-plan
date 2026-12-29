@@ -102,6 +102,25 @@ export function DayPage() {
                     />
                   </div>
                 )}
+                {block.chunks && (
+                  <div className="stack">
+                    <h3>Chunks</h3>
+                    {block.chunks.map((chunk) => (
+                      <div key={chunk.id} className="stack">
+                        <div className="row">
+                          <strong>{chunk.chunk}</strong>
+                          <SpeakButton text={chunk.chunk} />
+                        </div>
+                        <p>{chunk.meaningEs}</p>
+                        <p>{chunk.example}</p>
+                        <p className="muted">{chunk.exampleEs}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {block.suggestedChunks && (
+                  <p>Usa estos chunks: {block.suggestedChunks.join(', ')}.</p>
+                )}
                 {block.speaking && <SpeakingPanel task={block.speaking} />}
                 {block.writing && <WritingPanel storageKey={key} task={block.writing} />}
                 {block.vocabTask && (

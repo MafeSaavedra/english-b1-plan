@@ -354,3 +354,16 @@ textarea { min-height: 9rem; resize: vertical; }
   place-items: center;
   cursor: pointer;
 }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 5.5rem;
+  transform: translateX(-50%);
+  background: var(--rose);
+  color: white;
+  padding: 0.75rem 1.1rem;
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  z-index: 5;
+}

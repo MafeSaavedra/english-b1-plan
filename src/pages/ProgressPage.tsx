@@ -12,6 +12,9 @@ export function ProgressPage() {
   const learned = useProgress((state) => state.learnedWordIds)
   const known = useProgress((state) => state.knownWordIds)
   const personal = useProgress((state) => state.personalWords)
+  const learnedChunks = useProgress((state) => state.learnedChunkIds)
+  const knownChunks = useProgress((state) => state.knownChunkIds)
+  const personalChunks = useProgress((state) => state.personalChunks)
   const plan = buildPlan(planStart, examDate)
   const today = bogotaToday()
   const streak = computeStreak(completedDays, String(Math.max(0, dayIndex(planStart, today))))
@@ -42,6 +45,11 @@ export function ProgressPage() {
           <span className="muted">Palabras</span>
           <strong>{learned.length + known.length}</strong>
           <span>En tu lista personal: {personal.length}</span>
+        </article>
+        <article className="card stat">
+          <span className="muted">Chunks</span>
+          <strong>{learnedChunks.length + knownChunks.length}</strong>
+          <span>En tu lista personal de chunks: {personalChunks.length}</span>
         </article>
       </div>
       <article className="card stack">

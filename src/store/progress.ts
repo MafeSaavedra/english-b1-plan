@@ -6,6 +6,7 @@ import { migrateProgress } from '../data/migrateProgress'
 import type {
   AppSettings,
   MockScore,
+  PersonalChunk,
   PersonalWord,
   ProgressState,
   QuizResult,
@@ -20,6 +21,10 @@ interface ProgressStore extends ProgressState {
   markLearned: (wordId: string) => void
   addPersonalWord: (word: Omit<PersonalWord, 'id' | 'createdAt'>) => void
   removePersonalWord: (id: string) => void
+  markChunkKnown: (chunkId: string) => void
+  markChunkLearned: (chunkId: string) => void
+  addPersonalChunk: (chunk: Omit<PersonalChunk, 'id' | 'createdAt'>) => void
+  removePersonalChunk: (id: string) => void
   saveQuiz: (result: QuizResult) => void
   saveMock: (score: MockScore) => void
   saveWriting: (key: string, draft: WritingDraft) => void
@@ -66,6 +71,23 @@ export const useProgress = create<ProgressStore>()(
       removePersonalWord: (id) => {
         set({ personalWords: get().personalWords.filter((word) => word.id !== id) })
       },
+      markChunkKnown: (chunkId) => {
+        set({ knownChunkIds: Array.from(new Set([...get().knownChunkIds, chunkId])) })
+      },
+      markChunkLearned: (chunkId) => {
+        set({ learnedChunkIds: Array.from(new Set([...get().learnedChunkIds, chunkId])) })
+      },
+      addPersonalChunk: (chunk) => {
+        const entry: PersonalChunk = {
+          ...chunk,
+          id: crypto.randomUUID(),
+          createdAt: new Date().toISOString(),
+        }
+        set({ personalChunks: [entry, ...get().personalChunks] })
+      },
+      removePersonalChunk: (id) => {
+        set({ personalChunks: get().personalChunks.filter((chunk) => chunk.id !== id) })
+      },
       saveQuiz: (result) => {
         const quizResults = [
           result,
@@ -104,6 +126,9 @@ export const useProgress = create<ProgressStore>()(
         knownWordIds: state.knownWordIds,
         learnedWordIds: state.learnedWordIds,
         personalWords: state.personalWords,
+        knownChunkIds: state.knownChunkIds,
+        learnedChunkIds: state.learnedChunkIds,
+        personalChunks: state.personalChunks,
         quizResults: state.quizResults,
         mockScores: state.mockScores,
         writingDrafts: state.writingDrafts,

@@ -2,6 +2,9 @@ import { buildPlan } from '../src/content/buildPlan.ts'
 import { weeklyWords } from '../src/content/vocabPlan.ts'
 import { gradeExercises } from '../src/lib/grade.ts'
 import { VOCABULARY } from '../src/content/vocabulary.ts'
+import { CHUNKS } from '../src/content/chunks.ts'
+import { weeklyChunks } from '../src/content/chunkPlan.ts'
+import { cardFromChunk, cardFromVocab, formatBloomora } from '../src/lib/bloomora.ts'
 import { DEFAULT_EXAM_DATE, DEFAULT_PLAN_START, eachDay } from '../src/lib/dates.ts'
 import { AUTHORED_CLASSES } from '../src/content/authoredWeeks.ts'
 
@@ -45,5 +48,17 @@ const graded = gradeExercises(sample, answers)
 if (graded.score !== graded.total) throw new Error('Grading failed on correct answers')
 
 if (VOCABULARY.length < 300) throw new Error('Vocabulary bank too small')
+if (CHUNKS.length < 200) throw new Error('Chunk bank too small')
+const chunks = weeklyChunks(1, [])
+if (chunks.length !== 5) throw new Error('Weekly chunks should be 5')
+const chunkExport = weeklyChunks(1, [chunks[0].id])
+if (chunkExport.some((chunk) => chunk.id === chunks[0].id)) throw new Error('Known chunk was suggested again')
+const bloomora = formatBloomora([cardFromVocab(VOCABULARY.find((word) => word.word === 'improve')!), cardFromChunk(CHUNKS[0])])
+if (!bloomora.startsWith('BLOOMORA FLASHCARDS v1\n---\n')) throw new Error('Bloomora header missing')
+if (!bloomora.includes('CATEGORY: Verbs') || !bloomora.includes('VERB_FORMS: improve|improved|improved')) {
+  throw new Error('Bloomora verb card incomplete')
+}
+if (!bloomora.includes('CATEGORY: Expresiones')) throw new Error('Bloomora chunk category missing')
+if (!first.blocks.some((block) => block.chunks?.length)) throw new Error('Class is missing a chunks moment')
 
-console.log(`OK days=${plan.length} vocab=${VOCABULARY.length} authored=${Object.keys(AUTHORED_CLASSES).length}`)
+console.log(`OK days=${plan.length} vocab=${VOCABULARY.length} chunks=${CHUNKS.length} authored=${Object.keys(AUTHORED_CLASSES).length}`)

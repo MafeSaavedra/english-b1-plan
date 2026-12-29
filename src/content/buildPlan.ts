@@ -5,9 +5,10 @@ import { weekPlan } from './syllabus'
 import { youtubeSearch } from './vocabPlan'
 import { gap, mcq, tf } from './helpers'
 import { AUTHORED_CLASSES } from './authoredWeeks'
+import { weeklyChunks } from './chunkPlan'
+import type { Exercise, StudyDay, TimelineBlock } from '../types'
 
 const AUTHORED_CLASS_LIST = Object.values(AUTHORED_CLASSES)
-import type { Exercise, StudyDay, TimelineBlock } from '../types'
 
 const SONGS = [
   'Count on Me Bruno Mars lyrics',
@@ -55,7 +56,9 @@ interface LessonSeed {
   writingNotes: string[]
 }
 
-function classBlocks(_date: string, seed: LessonSeed, homeworkEs: string): TimelineBlock[] {
+function classBlocks(_date: string, seed: LessonSeed, homeworkEs: string, week: number): TimelineBlock[] {
+  const chunks = weeklyChunks(week, [], 5)
+  const suggested = chunks.slice(0, 3).map((chunk) => chunk.chunk)
   return [
     {
       id: 'warmup',
@@ -68,6 +71,7 @@ function classBlocks(_date: string, seed: LessonSeed, homeworkEs: string): Timel
       explanation:
         'Start in English. Say how you feel, what you remember from last class, and one weekly word in a sentence.',
       explanationEs: 'Empieza en inglés. Di cómo te sientes, qué recuerdas y usa una palabra de la semana.',
+      chunks: chunks.slice(0, 3),
     },
     {
       id: 'explain',
@@ -124,6 +128,7 @@ function classBlocks(_date: string, seed: LessonSeed, homeworkEs: string): Timel
         seconds: 90,
         tipEs: 'Responde con oraciones completas. Si te falta una palabra, reformula.',
       },
+      suggestedChunks: suggested,
     },
     {
       id: 'writing',
@@ -135,7 +140,7 @@ function classBlocks(_date: string, seed: LessonSeed, homeworkEs: string): Timel
       writing: {
         title: seed.writingTitle,
         prompt: seed.writing,
-        notes: seed.writingNotes,
+        notes: [...seed.writingNotes, `Usa estos chunks: ${suggested.join(', ')}`],
         minWords: 60,
         targetWords: 100,
         checklist: [
@@ -466,7 +471,30 @@ function cumulativeQuiz(week: number, date: string): Exercise[] {
     topics.push(...weekPlan(w).classTopics)
   }
   const picked = topics.slice(-6)
-  return picked.flatMap((topic, index) => topicExercises(topic, `${date}-q${index}`).slice(0, 1))
+  const base = picked.flatMap((topic, index) => topicExercises(topic, `${date}-q${index}`).slice(0, 1))
+  const chunks = weeklyChunks(week, [], 5)
+  const first = chunks[0]
+  const second = chunks[1] ?? chunks[0]
+  if (!first || !second) return base
+  const blank = first.chunk.includes(' ') ? first.chunk.replace(first.chunk.split(' ')[0], '___') : '___'
+  return [
+    ...base,
+    gap(
+      `${date}-chunk-gap`,
+      `Complete the chunk: ${blank}`,
+      first.chunk.split(' ')[0],
+      `The full chunk is “${first.chunk}”.`,
+      `El chunk completo es “${first.chunk}”.`,
+    ),
+    mcq(
+      `${date}-chunk-choice`,
+      `Which chunk fits this idea: ${second.meaningEs}?`,
+      [second.chunk, first.chunk, 'See you never'],
+      second.chunk,
+      `Use “${second.chunk}” for this situation.`,
+      `Usa “${second.chunk}” en esta situación.`,
+    ),
+  ]
 }
 
 function cumulativeReading(week: number): { title: string; text: string; qs: Exercise[] } {
@@ -571,7 +599,7 @@ export function buildPlan(planStart: string, examDate: string): StudyDay[] {
         titleEs: seed.titleEs,
         goalEs: seed.goalEs,
         topicIds: [topic],
-        blocks: classBlocks(date, seed, homeworkEs),
+        blocks: classBlocks(date, seed, homeworkEs, week),
       }
     }
     const reading = cumulativeReading(week)
