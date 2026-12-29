@@ -133,13 +133,20 @@ export function guideBlock(block: TimelineBlock, includeTranslation = false): Ti
       ? next.speaking.prompts.map((prompt) => translateTimelineText(prompt)).join('\n\n')
       : undefined
   const writingTranslationEs = includeTranslation && next.writing?.prompt ? translateTimelineText(next.writing.prompt) : undefined
+  const steps = [...(STEPS[block.kind] ?? [
+    'Lee la tarea con calma.',
+    'Haz la actividad en inglés primero.',
+    'Revisa lo que no quedó claro.',
+  ])]
+  if (!includeTranslation && block.kind === 'listening') {
+    steps[3] = 'Abre la transcripción solo después de responder.'
+  }
+  if (!includeTranslation && block.kind === 'reading') {
+    steps[3] = 'Vuelve al texto solo para revisar una respuesta.'
+  }
   return {
     ...next,
-    stepsEs: STEPS[block.kind] ?? [
-      'Lee la tarea con calma.',
-      'Haz la actividad en inglés primero.',
-      'Abre Ver traducción solo si la necesitas.',
-    ],
+    stepsEs: steps,
     translationEs: includeTranslation ? translationFor(next) : undefined,
     explanationTranslationEs,
     readingTranslationEs,

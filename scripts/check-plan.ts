@@ -91,6 +91,9 @@ for (const day of plan) {
     if (!translated && (block.translationEs || block.explanationTranslationEs || block.readingTranslationEs || block.listeningTranslationEs)) {
       throw new Error(`Unexpected translation on ${day.date} ${block.id}`)
     }
+    if (!translated && block.stepsEs?.some((step) => step.includes('Ver traducción'))) {
+      throw new Error(`Steps mention a missing translation button on ${day.date} ${block.id}`)
+    }
     if (block.listening && (!block.listening.lines.length || block.listening.lines.some((line) => !line.speaker || !line.translationEs))) {
       throw new Error(`Listening lines incomplete on ${day.date}`)
     }
