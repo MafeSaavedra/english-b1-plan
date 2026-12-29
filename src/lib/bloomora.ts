@@ -43,20 +43,24 @@ function oneLine(value: string): string {
   return value.replace(/\s+/g, ' ').trim()
 }
 
-function shortSpanish(meaning: string): string {
-  const cleaned = meaning.split(/[/,]/)[0]?.trim() ?? meaning
-  return cleaned.split(/\s+/).slice(0, 3).join(' ')
-}
-
 function spanishMeaning(meaning: string): string {
   const text = capitalizeLine(oneLine(meaning.replace(/\s*\/\s*/g, ', ')))
   return text.endsWith('.') ? text : `${text}.`
 }
 
+function englishHint(hint: string, target: string, meaning: string): string {
+  const cleaned = oneLine(hint)
+  const lower = cleaned.toLowerCase()
+  if (!cleaned || lower.includes(target.toLowerCase()) || lower.includes(meaning.toLowerCase().split(/[/,]/)[0]?.trim() ?? '')) {
+    return 'Think of the situation, not the translation'
+  }
+  return cleaned
+}
+
 function spanishExample(word: VocabWord): string {
   const translated = BLOOMORA_EXAMPLES[word.id]
   if (translated) return oneLine(translated)
-  return oneLine(capitalizeLine(shortSpanish(word.meaningEs)))
+  return oneLine(capitalizeLine(word.meaningEs.split(/[/,]/)[0] ?? word.meaningEs))
 }
 
 export function categoryFor(pos: string): BloomoraCategory {
@@ -71,7 +75,7 @@ export function cardFromVocab(word: VocabWord): BloomoraCard {
     category,
     verbForms: category === 'Verbs' ? extra.verbForms : undefined,
     pronunciation: extra.ipa,
-    short: shortSpanish(word.meaningEs),
+    short: englishHint(word.hintEn, word.word, word.meaningEs),
     meaning: spanishMeaning(word.meaningEs),
     exampleEn: oneLine(word.example),
     exampleEs: spanishExample(word),
@@ -83,7 +87,7 @@ export function cardFromChunk(chunk: LexicalChunk): BloomoraCard {
     word: oneLine(chunk.chunk),
     category: 'Expresiones',
     pronunciation: undefined,
-    short: shortSpanish(chunk.meaningEs),
+    short: englishHint(chunk.hintEn, chunk.chunk, chunk.meaningEs),
     meaning: spanishMeaning(chunk.meaningEs),
     exampleEn: oneLine(chunk.example),
     exampleEs: oneLine(chunk.exampleEs),
@@ -95,10 +99,10 @@ export function cardFromPersonalChunk(chunk: PersonalChunk): BloomoraCard {
   return {
     word: oneLine(chunk.chunk),
     category: 'Expresiones',
-    short: shortSpanish(meaning),
+    short: 'Recall this expression from your notes',
     meaning: spanishMeaning(meaning),
     exampleEn: chunk.example ? oneLine(chunk.example) : undefined,
-    exampleEs: chunk.meaning ? oneLine(`Significa ${shortSpanish(chunk.meaning)}.`) : undefined,
+    exampleEs: chunk.meaning ? spanishMeaning(chunk.meaning) : undefined,
   }
 }
 
@@ -107,10 +111,10 @@ export function cardFromPersonal(word: PersonalWord): BloomoraCard {
   return {
     word: oneLine(word.word),
     category: word.word.includes(' ') ? 'Expresiones' : 'Grammar',
-    short: shortSpanish(meaning),
+    short: 'Recall this item from your notes',
     meaning: spanishMeaning(meaning),
     exampleEn: word.example ? oneLine(word.example) : undefined,
-    exampleEs: word.meaning ? oneLine(`Significa ${shortSpanish(word.meaning)}.`) : undefined,
+    exampleEs: word.meaning ? spanishMeaning(word.meaning) : undefined,
   }
 }
 

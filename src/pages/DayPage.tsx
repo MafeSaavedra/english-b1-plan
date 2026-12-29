@@ -6,6 +6,10 @@ import { ExerciseList } from '../components/ExerciseList'
 import { SpeakButton } from '../components/SpeakButton'
 import { SpeakingPanel } from '../components/SpeakingPanel'
 import { WritingPanel } from '../components/WritingPanel'
+import { ListeningPanel } from '../components/ListeningPanel'
+import { TranslationToggle } from '../components/TranslationToggle'
+import { ModelAnswer } from '../components/ModelAnswer'
+import { PracticeBox } from '../components/PracticeBox'
 import { estimateScale } from '../lib/scale'
 import { useState } from 'react'
 
@@ -59,78 +63,71 @@ export function DayPage() {
                     Hecho
                   </label>
                 </div>
-                <p className="muted">{block.instructionsEs}</p>
+                {block.stepsEs && (
+                  <section className="task-panel">
+                    <h3>Qué hacer</h3>
+                    <ol>
+                      {block.stepsEs.map((step) => (
+                        <li key={step}>{step}</li>
+                      ))}
+                    </ol>
+                  </section>
+                )}
                 {block.explanation && (
-                  <div>
+                  <section className="content-panel">
+                    <h3>Contenido en inglés</h3>
                     <p>{block.explanation}</p>
-                    {block.explanationEs && <p className="muted">{block.explanationEs}</p>}
                     <SpeakButton text={block.explanation} />
-                  </div>
+                    {block.explanationTranslationEs && <TranslationToggle text={block.explanationTranslationEs} />}
+                  </section>
                 )}
                 {block.exercises && (
                   <ExerciseList storageKey={key} day={progressKey} blockId={block.id} exercises={block.exercises} />
                 )}
                 {block.listening && (
-                  <div className="stack">
-                    <div className="row">
-                      <SpeakButton text={block.listening.script} />
-                      <span>Escuchar el audio de la clase</span>
-                    </div>
-                    <p className="muted">{block.listening.tipEs}</p>
-                    {block.listening.externalUrl && (
-                      <a href={block.listening.externalUrl} target="_blank" rel="noreferrer">
-                        {block.listening.externalLabel}
-                      </a>
-                    )}
-                    <ExerciseList
-                      storageKey={`${key}-listen`}
-                      day={progressKey}
-                      blockId={`${block.id}-listen`}
-                      exercises={block.listening.questions}
-                    />
-                  </div>
+                  <ListeningPanel
+                    task={block.listening}
+                    storageKey={`${key}-listen`}
+                    day={progressKey}
+                    blockId={`${block.id}-listen`}
+                    translation={block.listeningTranslationEs}
+                  />
                 )}
                 {block.reading && (
-                  <div className="stack">
+                  <section className="content-panel">
                     <h3>{block.reading.title}</h3>
                     <p>{block.reading.text}</p>
+                    {block.readingTranslationEs && <TranslationToggle text={block.readingTranslationEs} />}
                     <ExerciseList
                       storageKey={`${key}-read`}
                       day={progressKey}
                       blockId={`${block.id}-read`}
                       exercises={block.reading.questions}
                     />
-                  </div>
+                  </section>
                 )}
-                {block.chunks && (
-                  <div className="stack">
-                    <h3>Chunks</h3>
-                    {block.chunks.map((chunk) => (
-                      <div key={chunk.id} className="stack">
-                        <div className="row">
-                          <strong>{chunk.chunk}</strong>
-                          <SpeakButton text={chunk.chunk} />
-                        </div>
-                        <p>{chunk.meaningEs}</p>
-                        <p>{chunk.example}</p>
-                        <p className="muted">{chunk.exampleEs}</p>
-                      </div>
-                    ))}
-                  </div>
+                {block.speaking && (
+                  <section className="content-panel">
+                    <h3>Speaking</h3>
+                    <SpeakingPanel task={block.speaking} />
+                    {block.speakingTranslationEs && <TranslationToggle text={block.speakingTranslationEs} />}
+                  </section>
                 )}
-                {block.suggestedChunks && (
-                  <p>Usa estos chunks: {block.suggestedChunks.join(', ')}.</p>
+                {block.writing && (
+                  <section className="content-panel">
+                    <h3>Writing</h3>
+                    <WritingPanel storageKey={key} task={block.writing} />
+                    {block.writingTranslationEs && <TranslationToggle text={block.writingTranslationEs} />}
+                  </section>
                 )}
-                {block.speaking && <SpeakingPanel task={block.speaking} />}
-                {block.writing && <WritingPanel storageKey={key} task={block.writing} />}
                 {block.vocabTask && (
-                  <div className="stack">
+                  <section className="content-panel">
                     <p>{block.vocabTask.instructionsEs}</p>
                     <a href={block.vocabTask.searchUrl} target="_blank" rel="noreferrer">
                       Buscar: {block.vocabTask.searchQuery}
                     </a>
                     <Link to="/vocabulario">Abrir mi lista de palabras</Link>
-                  </div>
+                  </section>
                 )}
                 {block.mock && (
                   <div className="stack">
@@ -179,6 +176,10 @@ export function DayPage() {
                   </div>
                 )}
                 {block.homeworkBriefEs && <p>{block.homeworkBriefEs}</p>}
+                {block.modelAnswer && <ModelAnswer text={block.modelAnswer} />}
+                {block.writeBox && (
+                  <PracticeBox storageKey={`${key}-notes`} label="Escribe aquí tu respuesta" />
+                )}
               </div>
             </article>
           )

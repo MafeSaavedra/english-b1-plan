@@ -37,7 +37,8 @@ export function VocabPage() {
   const today = bogotaToday()
   const week = Math.max(1, weekNumber(today < planStart ? planStart : today, planStart))
   const words = weeklyWords(week, known)
-  const chunks = weeklyChunks(week, knownChunks)
+  const excludedChunks = [...knownChunks, ...learnedChunks]
+  const chunks = weeklyChunks(week, excludedChunks)
   const [tab, setTab] = useState<'week' | 'bank' | 'personal'>('week')
   const [form, setForm] = useState({ word: '', meaning: '', example: '', source: '' })
   const [chunkForm, setChunkForm] = useState({ chunk: '', meaning: '', example: '', source: '' })
@@ -77,7 +78,7 @@ export function VocabPage() {
         scope === 'week'
           ? chunks
           : scope === 'seen'
-            ? seenChunks(week, knownChunks)
+            ? seenChunks(week, excludedChunks)
             : CHUNKS.filter((chunk) => selectedChunks.includes(chunk.id) && !knownChunks.includes(chunk.id))
       cards.push(...source.filter((chunk) => !knownChunks.includes(chunk.id)).map(cardFromChunk))
       if (includePersonal) cards.push(...personalChunks.map(cardFromPersonalChunk))
@@ -148,7 +149,7 @@ export function VocabPage() {
           </div>
 
           <h2>Chunks de la semana</h2>
-          <p className="muted">Cinco chunks nuevos, relacionados con los temas de la semana cuando es posible.</p>
+          <p className="muted">Cinco chunks variados: funciones distintas y contextos distintos.</p>
           <div className="grid-cards">
             {chunks.map((chunk) => (
               <article key={chunk.id} className="card word-card">
@@ -157,12 +158,19 @@ export function VocabPage() {
                   <SpeakButton text={chunk.chunk} />
                 </div>
                 <p className="muted">
-                  {chunk.functionEs} · {chunk.examPart}
+                  {chunk.functionEs} · {chunk.contextEs} · {chunk.level}
                 </p>
                 <p>{chunk.meaningEs}</p>
-                <p>{chunk.example}</p>
-                <p className="muted">{chunk.exampleEs}</p>
-                <SpeakButton text={chunk.example} />
+                {chunk.variants && <p className="muted">Variante: {chunk.variants}</p>}
+                {chunk.examples.map((example) => (
+                  <div key={example.en} className="stack">
+                    <div className="row">
+                      <p>{example.en}</p>
+                      <SpeakButton text={example.en} />
+                    </div>
+                    <p className="muted">{example.es}</p>
+                  </div>
+                ))}
                 <label className="row">
                   <input
                     type="checkbox"
@@ -194,11 +202,19 @@ export function VocabPage() {
                 <SpeakButton text={chunk.chunk} />
               </div>
               <p className="muted">
-                {chunk.functionEs} · {chunk.examPart}
+                {chunk.functionEs} · {chunk.contextEs} · {chunk.level}
               </p>
               <p>{chunk.meaningEs}</p>
-              <p>{chunk.example}</p>
-              <p className="muted">{chunk.exampleEs}</p>
+              {chunk.variants && <p className="muted">Variante: {chunk.variants}</p>}
+              {chunk.examples.map((example) => (
+                <div key={example.en} className="stack">
+                  <div className="row">
+                    <p>{example.en}</p>
+                    <SpeakButton text={example.en} />
+                  </div>
+                  <p className="muted">{example.es}</p>
+                </div>
+              ))}
               <button className="btn-ghost" type="button" onClick={() => markChunkKnown(chunk.id)}>
                 Ya me lo sé
               </button>
@@ -275,6 +291,7 @@ export function VocabPage() {
       <article className="card stack">
         <h2>Copiar para Bloomora</h2>
         <p className="muted">Exporta solo lo que no marcaste como sabido.</p>
+        <p>SHORT es una pista en inglés para recordar, sin la traducción. MEANING es el significado en español.</p>
         <label className="row">
           <input type="radio" checked={scope === 'week'} onChange={() => setScope('week')} />
           Palabras y chunks de la semana

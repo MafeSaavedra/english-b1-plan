@@ -6,6 +6,8 @@ import { youtubeSearch } from './vocabPlan'
 import { gap, mcq, tf } from './helpers'
 import { AUTHORED_CLASSES } from './authoredWeeks'
 import { weeklyChunks } from './chunkPlan'
+import { guideDay } from './blockGuide'
+import { compactListeningLines, homeworkListeningLines, linesForScript, scriptFromLines } from './listeningDialogues'
 import type { Exercise, StudyDay, TimelineBlock } from '../types'
 
 const AUTHORED_CLASS_LIST = Object.values(AUTHORED_CLASSES)
@@ -56,9 +58,7 @@ interface LessonSeed {
   writingNotes: string[]
 }
 
-function classBlocks(_date: string, seed: LessonSeed, homeworkEs: string, week: number): TimelineBlock[] {
-  const chunks = weeklyChunks(week, [], 5)
-  const suggested = chunks.slice(0, 3).map((chunk) => chunk.chunk)
+function classBlocks(_date: string, seed: LessonSeed, homeworkEs: string, _week: number): TimelineBlock[] {
   return [
     {
       id: 'warmup',
@@ -71,7 +71,6 @@ function classBlocks(_date: string, seed: LessonSeed, homeworkEs: string, week: 
       explanation:
         'Start in English. Say how you feel, what you remember from last class, and one weekly word in a sentence.',
       explanationEs: 'Empieza en inglés. Di cómo te sientes, qué recuerdas y usa una palabra de la semana.',
-      chunks: chunks.slice(0, 3),
     },
     {
       id: 'explain',
@@ -102,7 +101,8 @@ function classBlocks(_date: string, seed: LessonSeed, homeworkEs: string, week: 
       listening: {
         title: seed.listeningTitle,
         script: seed.listening,
-        tipEs: 'Primera escucha: idea general. Segunda escucha: detalles. El audio usa la voz del navegador.',
+        lines: linesForScript(seed.listening),
+        tipEs: 'Primera escucha: idea general. Segunda escucha: detalles. Cada hablante tiene una voz distinta.',
         questions: seed.listeningQs,
       },
     },
@@ -128,7 +128,6 @@ function classBlocks(_date: string, seed: LessonSeed, homeworkEs: string, week: 
         seconds: 90,
         tipEs: 'Responde con oraciones completas. Si te falta una palabra, reformula.',
       },
-      suggestedChunks: suggested,
     },
     {
       id: 'writing',
@@ -140,7 +139,7 @@ function classBlocks(_date: string, seed: LessonSeed, homeworkEs: string, week: 
       writing: {
         title: seed.writingTitle,
         prompt: seed.writing,
-        notes: [...seed.writingNotes, `Usa estos chunks: ${suggested.join(', ')}`],
+        notes: seed.writingNotes,
         minWords: 60,
         targetWords: 100,
         checklist: [
@@ -188,7 +187,8 @@ function homeworkBlocks(
       links: [listen],
       listening: {
         title: listen.label,
-        script: 'Use the external listening page. After listening, write five key points in English.',
+        script: scriptFromLines(homeworkListeningLines()),
+        lines: homeworkListeningLines(),
         tipEs: listen.noteEs,
         externalUrl: listen.url,
         externalLabel: listen.label,
@@ -440,7 +440,7 @@ function topicReadingQs(_topic: string, n: string): Exercise[] {
 }
 
 function topicListening(topic: string, week: number): string {
-  return `Hello. This is your listening practice for week ${week}. Today we are working on ${topic}. Listen for the main idea first. A student says she studies every evening, revises old words, and wants a high score in June. She finds listening difficult, so she listens twice, just like in the exam. At the end, she writes three new sentences.`
+  return scriptFromLines(compactListeningLines(topic, week))
 }
 
 function topicListeningQs(_topic: string, n: string): Exercise[] {
@@ -517,7 +517,14 @@ export function buildPlan(planStart: string, examDate: string): StudyDay[] {
   let classCount = 0
   let weekClass = 0
   let currentWeek = 0
+  let classNumber = 0
   return days.map((date, dayIndex) => {
+    const day = buildDay(date, dayIndex)
+    if (day.kind === 'class') classNumber += 1
+    return guideDay(day, day.kind === 'class' && classNumber <= 10)
+  })
+
+  function buildDay(date: string, dayIndex: number): StudyDay {
     const week = Math.max(1, weekNumber(date, planStart))
     if (week !== currentWeek) {
       currentWeek = week
@@ -613,7 +620,7 @@ export function buildPlan(planStart: string, examDate: string): StudyDay[] {
       topicIds: [...plan.classTopics],
       blocks: homeworkBlocks(date, week, cumulativeQuiz(week, date), reading.title, reading.text, reading.qs, dayIndex),
     }
-  })
+  }
 }
 
 const planCache = new Map<string, StudyDay[]>()

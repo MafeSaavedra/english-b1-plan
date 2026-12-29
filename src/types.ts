@@ -32,9 +32,19 @@ export interface ReadingText {
   questions: Exercise[]
 }
 
+export type SpeakerGender = 'female' | 'male' | 'neutral'
+
+export interface ListeningLine {
+  speaker: string
+  gender: SpeakerGender
+  text: string
+  translationEs: string
+}
+
 export interface ListeningTask {
   title: string
   script: string
+  lines: ListeningLine[]
   tipEs: string
   externalUrl?: string
   externalLabel?: string
@@ -100,12 +110,22 @@ export interface TimelineBlock {
     exampleEs: string
     functionEs: string
     examPart: string
+    variants?: string
   }>
   suggestedChunks?: string[]
   vocabTask?: VocabTask
   mock?: MockPaper
   links?: ExternalLink[]
   homeworkBriefEs?: string
+  stepsEs?: string[]
+  translationEs?: string
+  explanationTranslationEs?: string
+  readingTranslationEs?: string
+  listeningTranslationEs?: string
+  speakingTranslationEs?: string
+  writingTranslationEs?: string
+  modelAnswer?: string
+  writeBox?: boolean
 }
 
 export interface StudyDay {
@@ -126,6 +146,7 @@ export interface VocabWord {
   meaningEs: string
   example: string
   topic: string
+  hintEn: string
 }
 
 export interface PersonalWord {
