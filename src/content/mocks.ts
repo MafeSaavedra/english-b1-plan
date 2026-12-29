@@ -1,4 +1,4 @@
-import { addDays, PLAN_START, weekdayUTC } from '../lib/dates'
+import { addDays, weekdayUTC } from '../lib/dates'
 import { RESOURCES } from './resources'
 import type { MockPaper } from '../types'
 
@@ -8,61 +8,67 @@ export interface MockEvent {
   papers: MockPaper[]
 }
 
-function nearestStudyDay(iso: string, examDate: string): string {
+function nearestStudyDay(iso: string, planStart: string, examDate: string): string {
   let cursor = iso
-  if (cursor < PLAN_START) cursor = PLAN_START
+  if (cursor < planStart) cursor = planStart
   if (cursor > examDate) cursor = examDate
   return cursor
 }
 
-export function mockSchedule(examDate: string): MockEvent[] {
-  const events: MockEvent[] = []
-  const diagnostic = nearestStudyDay('2027-01-09', examDate)
-  events.push({
-    date: diagnostic,
-    titleEs: 'Diagnóstico de la semana 1',
-    papers: [
-      {
-        paper: 'Diagnostic',
-        maxScore: 25,
-        links: [RESOURCES.testYourEnglish, RESOURCES.preparation],
-        instructionsEs:
-          'Haz Test Your English con calma. Luego abre la página oficial de preparación y mira el formato. Anota tu puntaje del test corto.',
-      },
-    ],
-  })
+function firstSaturdayOnOrAfter(iso: string): string {
+  let cursor = iso
+  while (weekdayUTC(cursor) !== 6) cursor = addDays(cursor, 1)
+  return cursor
+}
 
-  const monthly = ['2027-02-06', '2027-03-06', '2027-04-03']
-  const papersCycle: MockPaper['paper'][] = ['Reading', 'Listening', 'Writing']
-  monthly.forEach((date, index) => {
-    if (date >= examDate) return
-    const paper = papersCycle[index]
+export function mockSchedule(planStart: string, examDate: string): MockEvent[] {
+  const events: MockEvent[] = []
+  const diagnostic = nearestStudyDay(firstSaturdayOnOrAfter(planStart), planStart, examDate)
+  if (diagnostic < examDate) {
     events.push({
-      date: nearestStudyDay(date, examDate),
+      date: diagnostic,
+      titleEs: 'Diagnóstico de la semana 1',
+      papers: [
+        {
+          paper: 'Diagnostic',
+          maxScore: 25,
+          links: [RESOURCES.testYourEnglish, RESOURCES.preparation],
+          instructionsEs:
+            'Haz Test Your English con calma. Luego abre la página oficial de preparación y mira el formato. Anota tu puntaje del test corto.',
+        },
+      ],
+    })
+  }
+
+  const papersCycle: MockPaper['paper'][] = ['Reading', 'Listening', 'Writing']
+  papersCycle.forEach((paper, index) => {
+    const date = addDays(planStart, 35 + index * 28)
+    if (date >= examDate || date >= '2027-05-01') return
+    events.push({
+      date: nearestStudyDay(date, planStart, examDate),
       titleEs: `Simulacro mensual: ${paper}`,
       papers: [paperFor(paper)],
     })
   })
 
   let cursor = '2027-05-01'
+  if (cursor < planStart) cursor = planStart
   let toggle = 0
   while (cursor < examDate && cursor <= addDays(examDate, -8)) {
-    if (cursor >= '2027-05-01') {
-      const paper = toggle % 2 === 0 ? 'Reading' : 'Listening'
-      events.push({
-        date: nearestStudyDay(cursor, examDate),
-        titleEs: `Simulacro de mayo/junio: ${paper}`,
-        papers: [paperFor(paper), paperFor(toggle % 2 === 0 ? 'Writing' : 'Speaking')],
-      })
-      toggle += 1
-    }
+    const paper = toggle % 2 === 0 ? 'Reading' : 'Listening'
+    events.push({
+      date: nearestStudyDay(cursor, planStart, examDate),
+      titleEs: `Simulacro de mayo/junio: ${paper}`,
+      papers: [paperFor(paper), paperFor(toggle % 2 === 0 ? 'Writing' : 'Speaking')],
+    })
+    toggle += 1
     cursor = addDays(cursor, 14)
   }
 
   const last = addDays(examDate, -7)
-  if (last >= PLAN_START && last < examDate) {
+  if (last >= planStart && last < examDate) {
     events.push({
-      date: nearestStudyDay(last, examDate),
+      date: nearestStudyDay(last, planStart, examDate),
       titleEs: 'Último simulacro completo, una semana antes',
       papers: [paperFor('Reading'), paperFor('Writing'), paperFor('Listening'), paperFor('Speaking')],
     })

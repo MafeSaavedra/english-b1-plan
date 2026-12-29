@@ -1,10 +1,11 @@
 import { emptyProgress, STORAGE_KEY, type ProgressRepository } from './repository'
+import { migrateProgress } from './migrateProgress'
 import type { ProgressState } from '../types'
 
 function mergeProgress(raw: Partial<ProgressState> | null): ProgressState {
   const base = emptyProgress()
   if (!raw) return base
-  return {
+  return migrateProgress({
     ...base,
     ...raw,
     settings: { ...base.settings, ...raw.settings },
@@ -17,7 +18,7 @@ function mergeProgress(raw: Partial<ProgressState> | null): ProgressState {
     mockScores: raw.mockScores ?? [],
     writingDrafts: raw.writingDrafts ?? {},
     exerciseAnswers: raw.exerciseAnswers ?? {},
-  }
+  })
 }
 
 export const localRepository: ProgressRepository = {

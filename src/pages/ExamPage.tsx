@@ -14,7 +14,7 @@ export function ExamPage() {
           <article key={paper.name} className="card">
             <h2>{paper.name}</h2>
             <p>
-              {paper.time} · {paper.parts}
+              {paper.time.charAt(0).toLocaleUpperCase('es-CO') + paper.time.slice(1)} · {paper.parts}
             </p>
             <p className="muted">{paper.detail}</p>
           </article>
@@ -48,7 +48,7 @@ export function ExamPage() {
             <a href={resource.url} target="_blank" rel="noreferrer">
               {resource.label}
             </a>
-            <span className="muted"> · {resource.noteEs}</span>
+            <span className="muted"> · {resource.noteEs.charAt(0).toLocaleUpperCase('es-CO') + resource.noteEs.slice(1)}</span>
           </p>
         ))}
       </article>

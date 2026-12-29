@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import { formatLongEs } from '../lib/dates'
+import { dayIndex, dayKey, formatLongEsLine } from '../lib/dates'
 import { getDay } from '../content/buildPlan'
 import { useProgress } from '../store/progress'
 import { ExerciseList } from '../components/ExerciseList'
@@ -11,13 +11,15 @@ import { useState } from 'react'
 
 export function DayPage() {
   const { date = '' } = useParams()
+  const planStart = useProgress((state) => state.settings.planStart)
   const examDate = useProgress((state) => state.settings.examDate)
-  const completedBlocks = useProgress((state) => state.completedBlocks[date])
+  const progressKey = dayKey(dayIndex(planStart, date))
+  const completedBlocks = useProgress((state) => state.completedBlocks[progressKey])
   const completedDays = useProgress((state) => state.completedDays)
   const toggleBlock = useProgress((state) => state.toggleBlock)
   const markDayDone = useProgress((state) => state.markDayDone)
   const saveMock = useProgress((state) => state.saveMock)
-  const day = getDay(examDate, date)
+  const day = getDay(planStart, examDate, date)
   const [raw, setRaw] = useState<Record<string, string>>({})
 
   if (!day) {
@@ -36,12 +38,12 @@ export function DayPage() {
           Semana {day.week} · {day.kind === 'class' ? 'Clase' : day.kind === 'homework' ? 'Tarea' : day.kind === 'mock' ? 'Simulacro' : 'Examen'}
         </p>
         <h1>{day.titleEs}</h1>
-        <p className="muted">{formatLongEs(day.date)}</p>
+        <p className="muted">{formatLongEsLine(day.date)}</p>
         <p>{day.goalEs}</p>
       </div>
       <div className="timeline">
         {day.blocks.map((block) => {
-          const key = `${day.date}:${block.id}`
+          const key = `${progressKey}:${block.id}`
           const done = (completedBlocks ?? []).includes(block.id)
           return (
             <article key={block.id} className="card block">
@@ -53,7 +55,7 @@ export function DayPage() {
                 <div className="row" style={{ justifyContent: 'space-between' }}>
                   <h2>{block.title}</h2>
                   <label className="row">
-                    <input type="checkbox" checked={done} onChange={() => toggleBlock(day.date, block.id)} />
+                    <input type="checkbox" checked={done} onChange={() => toggleBlock(progressKey, block.id)} />
                     Hecho
                   </label>
                 </div>
@@ -66,7 +68,7 @@ export function DayPage() {
                   </div>
                 )}
                 {block.exercises && (
-                  <ExerciseList storageKey={key} day={day.date} blockId={block.id} exercises={block.exercises} />
+                  <ExerciseList storageKey={key} day={progressKey} blockId={block.id} exercises={block.exercises} />
                 )}
                 {block.listening && (
                   <div className="stack">
@@ -82,7 +84,7 @@ export function DayPage() {
                     )}
                     <ExerciseList
                       storageKey={`${key}-listen`}
-                      day={day.date}
+                      day={progressKey}
                       blockId={`${block.id}-listen`}
                       exercises={block.listening.questions}
                     />
@@ -94,7 +96,7 @@ export function DayPage() {
                     <p>{block.reading.text}</p>
                     <ExerciseList
                       storageKey={`${key}-read`}
-                      day={day.date}
+                      day={progressKey}
                       blockId={`${block.id}-read`}
                       exercises={block.reading.questions}
                     />
@@ -134,8 +136,9 @@ export function DayPage() {
                       onClick={() => {
                         const value = Number(raw[block.id] ?? 0)
                         saveMock({
-                          id: `${day.date}-${block.mock?.paper}`,
+                          id: `${progressKey}-${block.mock?.paper}`,
                           date: day.date,
+                          dayIndex: Number(progressKey),
                           paper: block.mock!.paper,
                           raw: value,
                           max: block.mock!.maxScore,
@@ -162,8 +165,8 @@ export function DayPage() {
           )
         })}
       </div>
-      <button className="btn" type="button" onClick={() => markDayDone(day.date, !completedDays.includes(day.date))}>
-        {completedDays.includes(day.date) ? 'Marcar día como pendiente' : 'Marcar el día como hecho'}
+      <button className="btn" type="button" onClick={() => markDayDone(progressKey, !completedDays.includes(progressKey))}>
+        {completedDays.includes(progressKey) ? 'Marcar día como pendiente' : 'Marcar el día como hecho'}
       </button>
     </div>
   )

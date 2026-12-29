@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { emptyProgress, STORAGE_KEY } from '../data/repository'
 import { progressRepository } from '../data/localRepository'
+import { migrateProgress } from '../data/migrateProgress'
 import type {
   AppSettings,
   MockScore,
@@ -87,6 +88,15 @@ export const useProgress = create<ProgressStore>()(
     }),
     {
       name: STORAGE_KEY,
+      merge: (persisted, current) => {
+        const incoming = (persisted ?? {}) as Partial<ProgressState>
+        const merged = {
+          ...current,
+          ...incoming,
+          settings: { ...current.settings, ...incoming.settings },
+        }
+        return { ...merged, ...migrateProgress(merged) }
+      },
       partialize: (state) => ({
         settings: state.settings,
         completedBlocks: state.completedBlocks,

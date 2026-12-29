@@ -2,11 +2,11 @@ import { buildPlan } from '../src/content/buildPlan.ts'
 import { weeklyWords } from '../src/content/vocabPlan.ts'
 import { gradeExercises } from '../src/lib/grade.ts'
 import { VOCABULARY } from '../src/content/vocabulary.ts'
-import { DEFAULT_EXAM_DATE, eachDay, PLAN_START } from '../src/lib/dates.ts'
+import { DEFAULT_EXAM_DATE, DEFAULT_PLAN_START, eachDay } from '../src/lib/dates.ts'
 import { AUTHORED_CLASSES } from '../src/content/authoredWeeks.ts'
 
-const plan = buildPlan(DEFAULT_EXAM_DATE)
-const days = eachDay(PLAN_START, DEFAULT_EXAM_DATE)
+const plan = buildPlan(DEFAULT_PLAN_START, DEFAULT_EXAM_DATE)
+const days = eachDay(DEFAULT_PLAN_START, DEFAULT_EXAM_DATE)
 
 if (plan.length !== days.length) {
   throw new Error(`Plan length ${plan.length} != ${days.length}`)
@@ -19,10 +19,15 @@ for (const day of plan) {
   }
 }
 
-const first = plan.find((day) => day.date === '2027-01-04')
+const first = plan.find((day) => day.date === '2026-12-30')
 if (!first || first.kind !== 'class' || !first.blocks.some((block) => block.explanation?.includes('My name is Mafe'))) {
   throw new Error('First class is missing authored content')
 }
+const second = plan.find((day) => day.date === '2027-01-01')
+if (!second || second.kind !== 'class') throw new Error('Class 2 should be Friday 1 January 2027')
+const homework = plan.find((day) => day.date === '2026-12-31')
+if (!homework || homework.kind !== 'homework') throw new Error('31 December should be homework')
+if (plan.some((day) => day.blocks.length === 0)) throw new Error('Empty day in plan')
 
 if (Object.keys(AUTHORED_CLASSES).length < 18) {
   throw new Error('Need authored classes for the first 6 weeks')

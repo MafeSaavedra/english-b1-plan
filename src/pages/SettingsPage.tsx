@@ -1,5 +1,5 @@
 import { useProgress } from '../store/progress'
-import { DEFAULT_EXAM_DATE } from '../lib/dates'
+import { DEFAULT_EXAM_DATE, DEFAULT_PLAN_START } from '../lib/dates'
 
 export function SettingsPage() {
   const settings = useProgress((state) => state.settings)
@@ -13,6 +13,15 @@ export function SettingsPage() {
         <h1>Tu plan</h1>
       </div>
       <article className="card stack">
+        <label>
+          Fecha de inicio
+          <input
+            type="date"
+            value={settings.planStart ?? DEFAULT_PLAN_START}
+            onChange={(event) => setSettings({ planStart: event.target.value || DEFAULT_PLAN_START })}
+          />
+        </label>
+        <p className="muted">El calendario, la numeración y el progreso se adaptan a esta fecha. La Clase 1 cae en el primer lunes, miércoles o viernes desde el inicio.</p>
         <label>
           Fecha del examen
           <input

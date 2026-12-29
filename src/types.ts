@@ -129,6 +129,7 @@ export interface PersonalWord {
 
 export interface QuizResult {
   day: string
+  dayIndex?: number
   blockId: string
   score: number
   total: number
@@ -138,6 +139,7 @@ export interface QuizResult {
 export interface MockScore {
   id: string
   date: string
+  dayIndex?: number
   paper: MockPaper['paper']
   raw: number
   max: number
@@ -151,6 +153,7 @@ export interface WritingDraft {
 }
 
 export interface AppSettings {
+  planStart: string
   examDate: string
   theme: 'light' | 'dark'
   studentName: string

@@ -1,9 +1,10 @@
-import { bogotaToday, daysBetween } from '../lib/dates'
+import { addDays, bogotaToday, dayIndex, daysBetween } from '../lib/dates'
 import { buildPlan } from '../content/buildPlan'
 import { useProgress } from '../store/progress'
 import { gradeLabel } from '../lib/scale'
 
 export function ProgressPage() {
+  const planStart = useProgress((state) => state.settings.planStart)
   const examDate = useProgress((state) => state.settings.examDate)
   const completedDays = useProgress((state) => state.completedDays)
   const quizResults = useProgress((state) => state.quizResults)
@@ -11,9 +12,9 @@ export function ProgressPage() {
   const learned = useProgress((state) => state.learnedWordIds)
   const known = useProgress((state) => state.knownWordIds)
   const personal = useProgress((state) => state.personalWords)
-  const plan = buildPlan(examDate)
+  const plan = buildPlan(planStart, examDate)
   const today = bogotaToday()
-  const streak = computeStreak(completedDays, today)
+  const streak = computeStreak(completedDays, String(Math.max(0, dayIndex(planStart, today))))
   const latestScale = mockScores[0]?.scale
 
   return (
@@ -30,17 +31,17 @@ export function ProgressPage() {
         <article className="card stat">
           <span className="muted">Clases y días hechos</span>
           <strong>{completedDays.length}</strong>
-          <span>de {plan.length}</span>
+          <span>De {plan.length}</span>
         </article>
         <article className="card stat">
           <span className="muted">Racha</span>
           <strong>{streak}</strong>
-          <span>días seguidos</span>
+          <span>Días seguidos</span>
         </article>
         <article className="card stat">
           <span className="muted">Palabras</span>
           <strong>{learned.length + known.length}</strong>
-          <span>{personal.length} en tu lista personal</span>
+          <span>En tu lista personal: {personal.length}</span>
         </article>
       </div>
       <article className="card stack">
@@ -50,7 +51,7 @@ export function ProgressPage() {
           <div key={`${result.day}-${result.blockId}-${result.at}`}>
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <span>
-                {result.day} · {result.score}/{result.total}
+                {labelForDay(planStart, result.dayIndex ?? Number(result.day), result.day)} · {result.score}/{result.total}
               </span>
               <span>{Math.round((result.score / result.total) * 100)}%</span>
             </div>
@@ -70,7 +71,7 @@ export function ProgressPage() {
         {mockScores.length === 0 && <p className="muted">Registra un puntaje desde un día de simulacro.</p>}
         {mockScores.map((score) => (
           <p key={score.id}>
-            {score.date} · {score.paper}: {score.raw}/{score.max} → escala {score.scale} ({gradeLabel(score.scale)})
+            {labelForDay(planStart, score.dayIndex ?? 0, score.date)} · {score.paper}: {score.raw}/{score.max} → Escala {score.scale} ({gradeLabel(score.scale)})
           </p>
         ))}
       </article>
@@ -80,17 +81,16 @@ export function ProgressPage() {
 
 function computeStreak(days: string[], today: string): number {
   const set = new Set(days)
-  let cursor = set.has(today) ? today : previous(today)
+  let cursor = set.has(today) ? Number(today) : Number(today) - 1
   let streak = 0
-  while (set.has(cursor)) {
+  while (cursor >= 0 && set.has(String(cursor))) {
     streak += 1
-    cursor = previous(cursor)
+    cursor -= 1
   }
   return streak
 }
 
-function previous(iso: string): string {
-  const date = new Date(`${iso}T00:00:00Z`)
-  date.setUTCDate(date.getUTCDate() - 1)
-  return date.toISOString().slice(0, 10)
+function labelForDay(planStart: string, index: number, fallback: string): string {
+  if (Number.isFinite(index) && index >= 0) return addDays(planStart, index)
+  return fallback
 }

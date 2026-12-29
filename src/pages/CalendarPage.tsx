@@ -1,16 +1,17 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { addDays, bogotaToday, monthLabel, parseISO, startOfWeekMonday, toISO } from '../lib/dates'
+import { addDays, bogotaToday, dayIndex, dayKey, monthLabel, parseISO, startOfWeekMonday, toISO } from '../lib/dates'
 import { buildPlan } from '../content/buildPlan'
 import { useProgress } from '../store/progress'
 
 export function CalendarPage() {
+  const planStart = useProgress((state) => state.settings.planStart)
   const examDate = useProgress((state) => state.settings.examDate)
   const completedDays = useProgress((state) => state.completedDays)
   const today = bogotaToday()
-  const plan = useMemo(() => buildPlan(examDate), [examDate])
+  const plan = useMemo(() => buildPlan(planStart, examDate), [planStart, examDate])
   const byDate = useMemo(() => Object.fromEntries(plan.map((day) => [day.date, day])), [plan])
-  const [cursor, setCursor] = useState(today < '2027-01-01' ? '2027-01-01' : today)
+  const [cursor, setCursor] = useState(today < planStart ? planStart : today)
   const [view, setView] = useState<'month' | 'week'>('month')
   const date = parseISO(cursor)
   const year = date.getUTCFullYear()
@@ -64,7 +65,7 @@ export function CalendarPage() {
             'cal-cell',
             iso === today ? 'today' : '',
             !day || !inMonth ? 'out' : '',
-            completedDays.includes(iso) ? 'done' : '',
+            completedDays.includes(dayKey(dayIndex(planStart, iso))) ? 'done' : '',
           ].join(' ')
           const content = (
             <>

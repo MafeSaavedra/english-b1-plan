@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { bogotaToday, PLAN_START, weekNumber } from '../lib/dates'
+import { bogotaToday, weekNumber } from '../lib/dates'
 import { weeklyWords } from '../content/vocabPlan'
 import { useProgress } from '../store/progress'
 import { SpeakButton } from '../components/SpeakButton'
@@ -12,8 +12,9 @@ export function VocabPage() {
   const markLearned = useProgress((state) => state.markLearned)
   const addPersonalWord = useProgress((state) => state.addPersonalWord)
   const removePersonalWord = useProgress((state) => state.removePersonalWord)
+  const planStart = useProgress((state) => state.settings.planStart)
   const today = bogotaToday()
-  const week = Math.max(1, weekNumber(today < PLAN_START ? PLAN_START : today))
+  const week = Math.max(1, weekNumber(today < planStart ? planStart : today, planStart))
   const words = weeklyWords(week, known)
   const [form, setForm] = useState({ word: '', meaning: '', example: '', source: '' })
 
@@ -32,9 +33,9 @@ export function VocabPage() {
               <SpeakButton text={word.word} />
             </div>
             <p className="muted">
-              {word.pos} · {word.topic}
+              {word.pos.charAt(0).toUpperCase() + word.pos.slice(1)} · {word.topic}
             </p>
-            <p>{word.meaningEs}</p>
+            <p>{word.meaningEs.charAt(0).toLocaleUpperCase('es-CO') + word.meaningEs.slice(1)}</p>
             <p>{word.example}</p>
             <SpeakButton text={word.example} />
             <div className="row">

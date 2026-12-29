@@ -1,10 +1,12 @@
-import { eachDay, isClassDay, PLAN_START, weekNumber, weekdayUTC } from '../lib/dates'
+import { eachDay, isClassDay, weekNumber } from '../lib/dates'
 import { LISTENING_ROTATION, READING_ROTATION, RESOURCES } from './resources'
 import { mockSchedule } from './mocks'
 import { weekPlan } from './syllabus'
 import { youtubeSearch } from './vocabPlan'
 import { gap, mcq, tf } from './helpers'
 import { AUTHORED_CLASSES } from './authoredWeeks'
+
+const AUTHORED_CLASS_LIST = Object.values(AUTHORED_CLASSES)
 import type { Exercise, StudyDay, TimelineBlock } from '../types'
 
 const SONGS = [
@@ -53,10 +55,10 @@ interface LessonSeed {
   writingNotes: string[]
 }
 
-function classBlocks(date: string, seed: LessonSeed, homeworkEs: string): TimelineBlock[] {
+function classBlocks(_date: string, seed: LessonSeed, homeworkEs: string): TimelineBlock[] {
   return [
     {
-      id: `${date}-warmup`,
+      id: 'warmup',
       start: '20:00',
       end: '20:10',
       title: 'Warm-up and review',
@@ -68,7 +70,7 @@ function classBlocks(date: string, seed: LessonSeed, homeworkEs: string): Timeli
       explanationEs: 'Empieza en inglés. Di cómo te sientes, qué recuerdas y usa una palabra de la semana.',
     },
     {
-      id: `${date}-explain`,
+      id: 'explain',
       start: '20:10',
       end: '20:40',
       title: seed.title,
@@ -78,7 +80,7 @@ function classBlocks(date: string, seed: LessonSeed, homeworkEs: string): Timeli
       explanationEs: seed.explanationEs,
     },
     {
-      id: `${date}-practice`,
+      id: 'practice',
       start: '20:40',
       end: '20:55',
       title: 'Practice exercises',
@@ -87,7 +89,7 @@ function classBlocks(date: string, seed: LessonSeed, homeworkEs: string): Timeli
       exercises: seed.exercises,
     },
     {
-      id: `${date}-listening`,
+      id: 'listening',
       start: '20:55',
       end: '21:15',
       title: seed.listeningTitle,
@@ -101,7 +103,7 @@ function classBlocks(date: string, seed: LessonSeed, homeworkEs: string): Timeli
       },
     },
     {
-      id: `${date}-reading`,
+      id: 'reading',
       start: '21:15',
       end: '21:35',
       title: seed.readingTitle,
@@ -110,7 +112,7 @@ function classBlocks(date: string, seed: LessonSeed, homeworkEs: string): Timeli
       reading: { title: seed.readingTitle, text: seed.reading, questions: seed.readingQs },
     },
     {
-      id: `${date}-speaking`,
+      id: 'speaking',
       start: '21:35',
       end: '21:50',
       title: 'Speaking',
@@ -124,7 +126,7 @@ function classBlocks(date: string, seed: LessonSeed, homeworkEs: string): Timeli
       },
     },
     {
-      id: `${date}-writing`,
+      id: 'writing',
       start: '21:50',
       end: '22:00',
       title: seed.writingTitle,
@@ -163,7 +165,7 @@ function homeworkBlocks(
   const song = SONGS[(week + dayIndex) % SONGS.length]
   return [
     {
-      id: `${date}-quiz`,
+      id: 'quiz',
       start: '20:00',
       end: '20:30',
       title: 'Cumulative quiz',
@@ -172,7 +174,7 @@ function homeworkBlocks(
       exercises: quiz,
     },
     {
-      id: `${date}-listen`,
+      id: 'listen',
       start: '20:30',
       end: '21:00',
       title: 'Listening practice',
@@ -192,7 +194,7 @@ function homeworkBlocks(
       },
     },
     {
-      id: `${date}-song`,
+      id: 'song',
       start: '21:00',
       end: '21:30',
       title: 'Vocabulary from a song or video',
@@ -207,7 +209,7 @@ function homeworkBlocks(
       },
     },
     {
-      id: `${date}-read`,
+      id: 'read',
       start: '21:30',
       end: '21:50',
       title: readingTitle,
@@ -217,7 +219,7 @@ function homeworkBlocks(
       links: [extraRead],
     },
     {
-      id: `${date}-close`,
+      id: 'close',
       start: '21:50',
       end: '22:00',
       title: 'Close the day',
@@ -229,10 +231,10 @@ function homeworkBlocks(
   ]
 }
 
-function mockBlocks(date: string, titleEs: string, papers: ReturnType<typeof mockSchedule>[number]['papers']): TimelineBlock[] {
+function mockBlocks(_date: string, titleEs: string, papers: ReturnType<typeof mockSchedule>[number]['papers']): TimelineBlock[] {
   const blocks: TimelineBlock[] = [
     {
-      id: `${date}-brief`,
+      id: 'brief',
       start: '20:00',
       end: '20:10',
       title: titleEs,
@@ -251,7 +253,7 @@ function mockBlocks(date: string, titleEs: string, papers: ReturnType<typeof moc
   papers.forEach((paper, index) => {
     const slot = slots[Math.min(index, slots.length - 1)]
     blocks.push({
-      id: `${date}-mock-${paper.paper}`,
+      id: `mock-${paper.paper}`,
       start: slot[0],
       end: slot[1],
       title: `${paper.paper} mock`,
@@ -263,7 +265,7 @@ function mockBlocks(date: string, titleEs: string, papers: ReturnType<typeof moc
   })
   if (blocks[blocks.length - 1].end !== '22:00') {
     blocks.push({
-      id: `${date}-log`,
+      id: 'log',
       start: blocks[blocks.length - 1].end,
       end: '22:00',
       title: 'Log your scores',
@@ -481,11 +483,18 @@ function cumulativeReading(week: number): { title: string; text: string; qs: Exe
   }
 }
 
-export function buildPlan(examDate: string): StudyDay[] {
-  const mocks = new Map(mockSchedule(examDate).map((event) => [event.date, event]))
-  const days = eachDay(PLAN_START, examDate)
+export function buildPlan(planStart: string, examDate: string): StudyDay[] {
+  const mocks = new Map(mockSchedule(planStart, examDate).map((event) => [event.date, event]))
+  const days = eachDay(planStart, examDate)
+  let classCount = 0
+  let weekClass = 0
+  let currentWeek = 0
   return days.map((date, dayIndex) => {
-    const week = Math.max(1, weekNumber(date))
+    const week = Math.max(1, weekNumber(date, planStart))
+    if (week !== currentWeek) {
+      currentWeek = week
+      weekClass = 0
+    }
     const plan = weekPlan(week)
     if (date === examDate) {
       return {
@@ -498,7 +507,7 @@ export function buildPlan(examDate: string): StudyDay[] {
         topicIds: ['exam-day'],
         blocks: [
           {
-            id: `${date}-exam`,
+            id: 'exam',
             start: '20:00',
             end: '22:00',
             title: 'Exam day plan',
@@ -527,10 +536,12 @@ export function buildPlan(examDate: string): StudyDay[] {
       }
     }
     if (isClassDay(date)) {
-      const classIndex = weekdayUTC(date) === 1 ? 0 : weekdayUTC(date) === 3 ? 1 : 2
-      const topic = plan.classTopics[classIndex]
-      const rich = week <= 6
-      const authored = AUTHORED_CLASSES[date]
+      const classIndex = Math.min(weekClass, 2)
+      weekClass += 1
+      classCount += 1
+      const topic = plan.classTopics[classIndex] ?? plan.classTopics[0]
+      const rich = classCount <= 18
+      const authored = AUTHORED_CLASS_LIST[classCount - 1]
       const seed = authored
         ? {
             title: authored.title,
@@ -579,8 +590,9 @@ export function buildPlan(examDate: string): StudyDay[] {
 
 const planCache = new Map<string, StudyDay[]>()
 
-export function getDay(examDate: string, date: string): StudyDay | undefined {
-  const cached = planCache.get(examDate) ?? buildPlan(examDate)
-  planCache.set(examDate, cached)
+export function getDay(planStart: string, examDate: string, date: string): StudyDay | undefined {
+  const cacheKey = `${planStart}|${examDate}`
+  const cached = planCache.get(cacheKey) ?? buildPlan(planStart, examDate)
+  planCache.set(cacheKey, cached)
   return cached.find((day) => day.date === date)
 }

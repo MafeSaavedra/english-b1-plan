@@ -1,11 +1,12 @@
 import type { ProgressState } from '../types'
-import { DEFAULT_EXAM_DATE } from '../lib/dates'
+import { DEFAULT_EXAM_DATE, DEFAULT_PLAN_START } from '../lib/dates'
 
 export const STORAGE_KEY = 'mafe-b1-plan-v1'
 
 export function emptyProgress(): ProgressState {
   return {
     settings: {
+      planStart: DEFAULT_PLAN_START,
       examDate: DEFAULT_EXAM_DATE,
       theme: 'light',
       studentName: 'Mafe',

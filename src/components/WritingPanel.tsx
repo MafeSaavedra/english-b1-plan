@@ -31,7 +31,7 @@ export function WritingPanel({ storageKey, task }: { storageKey: string; task: W
         }}
       />
       <p className="muted">
-        {words} palabras · mínimo {task.minWords} · meta {task.targetWords}
+        Palabras: {words} · Mínimo {task.minWords} · Meta {task.targetWords}
       </p>
       <div className="stack">
         {task.checklist.map((item) => (

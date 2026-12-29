@@ -1,6 +1,12 @@
-export const PLAN_START = '2027-01-04'
+export const DEFAULT_PLAN_START = '2026-12-30'
+export const LEGACY_PLAN_START = '2027-01-04'
 export const DEFAULT_EXAM_DATE = '2027-06-12'
 export const TIMEZONE = 'America/Bogota'
+
+export function capitalizeLine(text: string): string {
+  if (!text) return text
+  return text.charAt(0).toLocaleUpperCase('es-CO') + text.slice(1)
+}
 
 export function bogotaToday(): string {
   return new Intl.DateTimeFormat('en-CA', {
@@ -54,6 +60,10 @@ export function formatLongEs(iso: string): string {
   }).format(parseISO(iso))
 }
 
+export function formatLongEsLine(iso: string): string {
+  return capitalizeLine(formatLongEs(iso))
+}
+
 export function formatShortEs(iso: string): string {
   return new Intl.DateTimeFormat('es-CO', {
     day: 'numeric',
@@ -63,11 +73,13 @@ export function formatShortEs(iso: string): string {
 }
 
 export function monthLabel(year: number, monthIndex: number): string {
-  return new Intl.DateTimeFormat('es-CO', {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(Date.UTC(year, monthIndex, 1)))
+  return capitalizeLine(
+    new Intl.DateTimeFormat('es-CO', {
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date(Date.UTC(year, monthIndex, 1))),
+  )
 }
 
 export function startOfWeekMonday(iso: string): string {
@@ -76,8 +88,16 @@ export function startOfWeekMonday(iso: string): string {
   return addDays(iso, offset)
 }
 
-export function weekNumber(iso: string): number {
-  return Math.floor(daysBetween(PLAN_START, iso) / 7) + 1
+export function weekNumber(iso: string, planStart: string): number {
+  return Math.floor(daysBetween(planStart, iso) / 7) + 1
+}
+
+export function dayIndex(planStart: string, iso: string): number {
+  return daysBetween(planStart, iso)
+}
+
+export function dayKey(index: number): string {
+  return String(index)
 }
 
 export function isClassDay(iso: string): boolean {

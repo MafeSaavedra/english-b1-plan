@@ -66,7 +66,7 @@ export const SPEAKING_CRITERIA = [
 ]
 
 export const SCALE_NOTES = [
-  '120–139: certificado A2',
+  '120–139: Certificado A2',
   '140–159: Pass, Grades B y C, nivel B1',
   '160–170: Grade A, Pass with Distinction, a veces con desempeño B2',
   'La meta de este plan es 170, el tope de la escala de B1 Preliminary.',

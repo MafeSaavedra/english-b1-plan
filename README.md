@@ -6,7 +6,7 @@ La interfaz está en español. El contenido de aprendizaje está en inglés, con
 
 ## Qué incluye
 
-- Calendario del 4 de enero de 2027 hasta la fecha del examen (configurable).
+- Calendario desde el 30 de diciembre de 2026 hasta la fecha del examen. El inicio y el examen se pueden cambiar en Ajustes.
 - Clases lunes, miércoles y viernes, de 8:00 p. m. a 10:00 p. m.
 - Tareas martes, jueves, sábado y domingo, en el mismo horario.
 - Simulacros con recursos oficiales y registro de puntajes.
